@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CUHK Drone Rush 中大無人機 | Roblox Drone Game</title>
+  <meta name="description" content="CUHK Drone Rush — fly a drone over a 1:1 3D rebuild of The Chinese University of Hong Kong campus, built from Lands Department 3D map data." />
+  <link rel="stylesheet" href="styles.css?v=20261207b" />
+</head>
+<body>
+  <header class="nav" id="top">
+    <a class="brand" href="#top">
+      <span class="brand-mark">◆</span>
+      <span>CUHK <b>DRONE RUSH</b></span>
+      <span class="brand-zh">中大無人機</span>
+    </a>
+    <nav>
+      <button class="nav-toggle" aria-label="Open menu" aria-expanded="false">☰</button>
+      <ul class="nav-links">
+        <li><a href="#about">About</a></li>
+        <li><a href="#map">Map</a></li>
+        <li><a href="#bus">Buses</a></li>
+        <li><a href="#modes">Modes</a></li>
+        <li><a href="index.html">Tin Yiu map</a></li>
+        <li><a class="btn btn-small" href="#play">Play</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero" id="world-wrap">
+      <canvas id="world" tabindex="0" aria-label="3D replica of The Chinese University of Hong Kong"></canvas>
+      <div id="loader"><span class="spinner"></span><span id="loader-text">Loading CUHK 1:1 map…</span></div>
+
+      <div class="hero-content">
+        <p class="eyebrow">A Roblox experience · Ma Liu Shui, Sha Tin</p>
+        <h1>Fly over<br /><span class="glow">CUHK</span></h1>
+        <p class="hero-zh">1:1 還原香港中文大學校園</p>
+        <p class="lead">True-scale hills and building shapes from the Hong Kong Government's survey. The facades, streets, paths, trees, students and shuttle buses are all rebuilt from scratch.</p>
+        <div class="hero-cta">
+          <button class="btn btn-primary" id="fly-btn">✈ Fly the drone</button>
+          <a class="btn btn-ghost" href="#play">▶ Play on Roblox</a>
+        </div>
+      </div>
+
+      <div id="hud" hidden>
+        <div class="hud-top">
+          <div class="hud-panel">
+            <div id="hud-loc">香港中文大學 CUHK</div>
+            <div class="hud-nums"><span>ALT <b id="hud-alt">0</b></span><span>SPD <b id="hud-spd">0</b> km/h</span></div>
+          </div>
+          <div id="race" class="hud-panel" hidden></div>
+          <div id="bus-info" class="hud-panel" hidden></div>
+          <div class="mini-wrap">
+            <canvas id="minimap" width="180" height="180"></canvas>
+            <button class="btn btn-small btn-dark" id="btn-teleport">📍 Teleport 傳送</button>
+          </div>
+        </div>
+        <div class="hud-bottom">
+          <div class="hud-keys">
+            <kbd>W</kbd><kbd>S</kbd> forward/back · <kbd>A</kbd><kbd>D</kbd> strafe · <kbd>Q</kbd><kbd>E</kbd>/<kbd>←</kbd><kbd>→</kbd> turn · <kbd>Space</kbd>/<kbd>↑</kbd> up · <kbd>Shift</kbd>/<kbd>↓</kbd> down · <kbd>F</kbd> boost · <kbd>B</kbd> ride bus · <kbd>T</kbd> teleport · drag mouse to look
+          </div>
+          <div class="hud-btns">
+            <button class="btn btn-small" id="btn-race">🏁 Race (R)</button>
+            <button class="btn btn-small btn-dark" id="btn-bus">🚌 Ride bus (B)</button>
+            <button class="btn btn-small btn-dark" id="btn-cam">🎥 Camera (C)</button>
+            <button class="btn btn-small btn-dark" id="btn-night">🌙 Night</button>
+            <button class="btn btn-small btn-dark" id="btn-exit">✕ Exit (Esc)</button>
+          </div>
+        </div>
+        <div id="picker" class="hud-panel picker" hidden>
+          <div class="picker-head"><b id="picker-title"></b><button class="picker-close" id="picker-close" aria-label="Close">✕</button></div>
+          <input type="search" id="picker-search" placeholder="Search 搜尋…" aria-label="Search" />
+          <div class="picker-chips" id="picker-chips"></div>
+          <div class="picker-list" id="picker-list"></div>
+        </div>
+        <div class="joy" id="joy-left"><i></i></div>
+        <div class="joy" id="joy-right"><i></i></div>
+        <div id="toast"></div>
+      </div>
+      <div class="osm-attrib">Terrain &amp; building shells © <a href="https://3d.map.gov.hk" target="_blank" rel="noopener">Lands Department, HKSAR</a> · Streets, buses &amp; names © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></div>
+    </section>
+
+    <section id="about" class="section">
+      <div class="section-head">
+        <p class="eyebrow">About the game</p>
+        <h2>From University Station to the hilltop colleges</h2>
+      </div>
+      <div class="about-grid">
+        <article class="card">
+          <div class="icon">⛰️</div>
+          <h3>Real terrain</h3>
+          <p>CUHK climbs steeply from Tolo Harbour to the hilltop colleges. The ground is the government's surveyed terrain model, so every slope and valley is where it really is.</p>
+        </article>
+        <article class="card">
+          <div class="icon">🏛️</div>
+          <h3>Real building looks</h3>
+          <p>Each building keeps its surveyed size and position and is dressed in its real facade: the white fins of the University Library, the concrete sun-shades of the Elisabeth Luce Moore Library, the brick of Morningside and the dark grid of Wu Yee Sun and Shaw.</p>
+        </article>
+        <article class="card">
+          <div class="icon">🛣️</div>
+          <h3>Streets rebuilt</h3>
+          <p>Roads, red-brick footpaths, steps, footbridges, covered walkways, pitches, the running track and the lakes are rebuilt from scratch, complete with double-yellow lines and street lamps.</p>
+        </article>
+        <article class="card">
+          <div class="icon">🌳</div>
+          <h3>A green campus</h3>
+          <p>Tens of thousands of leafy trees in five kinds (broadleaf, tall, pine, palm, and flowering bauhinia and flame trees) sway in the wind across the hillsides.</p>
+        </article>
+        <article class="card">
+          <div class="icon">🎒</div>
+          <h3>A living campus</h3>
+          <p>Over a thousand students walk the real footpaths and wait at bus stops. East Rail trains run past University Station by Tolo Harbour.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="map" class="section section-alt">
+      <div class="section-head">
+        <p class="eyebrow">The map</p>
+        <h2>Pick a landmark, take off there</h2>
+        <p class="sub">Colleges, libraries, faculties, hostels, canteens, sports grounds and campus landmarks. The drone launches right next to the one you choose.</p>
+      </div>
+      <ul class="map-stats">
+        <li><b id="stat-peak">–</b><span>highest ground</span></li>
+        <li><b id="stat-spots">–</b><span>campus spots</span></li>
+        <li><b id="stat-trees">–</b><span>trees planted</span></li>
+        <li><b id="stat-students">–</b><span>students walking</span></li>
+        <li><b id="stat-buses">–</b><span>shuttle buses</span></li>
+        <li><b>1 : 1</b><span>real-world scale</span></li>
+      </ul>
+      <div class="place-tools">
+        <div class="place-filters" id="place-filters"></div>
+        <input type="search" id="place-search" placeholder="Search 搜尋… e.g. Library, 新亞, canteen" aria-label="Search campus spots" />
+      </div>
+      <div class="places" id="places"></div>
+    </section>
+
+    <section id="bus" class="section">
+      <div class="section-head">
+        <p class="eyebrow">Campus shuttle 校巴</p>
+        <h2>Ride the CUHK shuttle buses</h2>
+        <p class="sub">The school buses run on their real routes, slowing for the hairpins and stopping at every bus stop. Pick a route to ride along, or press <kbd>B</kbd> while flying to choose which bus to ride.</p>
+      </div>
+      <div class="bus-routes" id="bus-routes"></div>
+    </section>
+
+    <section id="modes" class="section">
+      <div class="section-head">
+        <p class="eyebrow">Game modes</p>
+        <h2>Four ways to fly</h2>
+      </div>
+      <div class="modes">
+        <article class="mode">
+          <span class="mode-num">01</span>
+          <h3>Hill Climb Race <small>上山競速</small></h3>
+          <p>Rings start at University Station and climb past the Library, Chung Chi, United and New Asia to the hilltop colleges. Try it now: press Race in the web flight.</p>
+        </article>
+        <article class="mode">
+          <span class="mode-num">02</span>
+          <h3>Campus Delivery <small>校園速遞</small></h3>
+          <p>Carry lunch from the canteens to lecture halls across the campus before the class bell rings.</p>
+        </article>
+        <article class="mode">
+          <span class="mode-num">03</span>
+          <h3>Photo Hunt <small>航拍尋寶</small></h3>
+          <p>Find the campus landmarks from the air: the Pavilion of Harmony, the Library, the college chapels and lakes.</p>
+        </article>
+        <article class="mode">
+          <span class="mode-num">04</span>
+          <h3>Free Fly <small>自由飛行</small></h3>
+          <p>No timer. Cruise over Tolo Harbour at sunset or switch to night and watch the campus light up.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="play" class="section cta">
+      <h2>Ready for take-off? <span class="glow">起飛!</span></h2>
+      <p>Fly the whole CUHK campus with friends on Roblox.</p>
+      <!-- Replace href with your Roblox game URL, e.g. https://www.roblox.com/games/<placeId>/ -->
+      <a class="btn btn-primary btn-big" href="https://www.roblox.com/" target="_blank" rel="noopener">▶ Play on Roblox</a>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>© 2026 CUHK Drone Rush · Fan-made Roblox experience. Not affiliated with Roblox Corporation or The Chinese University of Hong Kong. Terrain and building shells © Lands Department, HKSAR (3D Visualisation Map, used under the GeoData Store terms). Streets, paths, ground cover, bus routes and names © OpenStreetMap contributors (ODbL).</p>
+  </footer>
+
+  <script>
+    window.addEventListener("error", (e) => {
+      const el = document.getElementById("loader-text");
+      if (el && !document.getElementById("loader").classList.contains("done")) el.textContent = "3D failed to load: " + e.message;
+    });
+  </script>
+  <script src="script.js"></script>
+  <script src="data/cuhk/geo.js?v=20261207stad1"></script>
+  <script src="cuhk.bundle.js?v=20261207stad1"></script>
+</body>
+</html>
