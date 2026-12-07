@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tin Yiu Drone Rush 天耀無人機 | Roblox Drone Game</title>
+  <meta name="description" content="Tin Yiu Drone Rush — a Roblox drone game set in a 1:1 3D replica of Tin Yiu Estate and Tin Yiu Plaza, Tin Shui Wai, Hong Kong." />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="nav" id="top">
+    <a class="brand" href="#top">
+      <span class="brand-mark">◆</span>
+      <span>TIN YIU <b>DRONE RUSH</b></span>
+      <span class="brand-zh">天耀無人機</span>
+    </a>
+    <nav>
+      <button class="nav-toggle" aria-label="Open menu" aria-expanded="false">☰</button>
+      <ul class="nav-links">
+        <li><a href="#about">About</a></li>
+        <li><a href="#map">Map</a></li>
+        <li><a href="#modes">Modes</a></li>
+        <li><a href="#drones">Drones</a></li>
+        <li><a href="#faq">FAQ</a></li>
+        <li><a class="btn btn-small" href="#play">Play</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <!-- HERO: live 1:1 3D world -->
+    <section class="hero" id="world-wrap">
+      <canvas id="world" tabindex="0" aria-label="3D replica of Tin Yiu Estate"></canvas>
+      <div id="loader"><span class="spinner"></span>Loading 1:1 Tin Yiu Estate…</div>
+
+      <div class="hero-content">
+        <p class="eyebrow">A Roblox experience · Tin Shui Wai, Hong Kong</p>
+        <h1>Fly the skies of<br /><span class="glow">Tin Yiu Estate</span></h1>
+        <p class="hero-zh">1:1 還原天耀邨與天耀廣場</p>
+        <p class="lead">Every tower, road and Light Rail track is built from real map data at true scale. Take the drone for a spin right here in your browser.</p>
+        <div class="hero-cta">
+          <button class="btn btn-primary" id="fly-btn">✈ Fly the drone</button>
+          <a class="btn btn-ghost" href="#play">▶ Play on Roblox</a>
+        </div>
+      </div>
+
+      <div id="hud" hidden>
+        <div class="hud-top">
+          <div class="hud-panel">
+            <div id="hud-loc">天耀邨 Tin Yiu Estate</div>
+            <div class="hud-nums"><span>ALT <b id="hud-alt">0</b> m</span><span>SPD <b id="hud-spd">0</b> km/h</span></div>
+          </div>
+          <div id="race" class="hud-panel" hidden></div>
+          <canvas id="minimap" width="180" height="180"></canvas>
+        </div>
+        <div class="hud-bottom">
+          <div class="hud-keys">
+            <kbd>W</kbd><kbd>S</kbd> forward/back · <kbd>A</kbd><kbd>D</kbd> strafe · <kbd>Q</kbd><kbd>E</kbd>/<kbd>←</kbd><kbd>→</kbd> turn · <kbd>Space</kbd>/<kbd>↑</kbd> up · <kbd>Shift</kbd>/<kbd>↓</kbd> down · <kbd>F</kbd> boost · drag mouse to look
+          </div>
+          <div class="hud-btns">
+            <button class="btn btn-small" id="btn-race">🏁 Race (R)</button>
+            <button class="btn btn-small btn-dark" id="btn-cam">🎥 Camera (C)</button>
+            <button class="btn btn-small btn-dark" id="btn-night">🌙 Night</button>
+            <button class="btn btn-small btn-dark" id="btn-exit">✕ Exit (Esc)</button>
+          </div>
+        </div>
+        <div class="joy" id="joy-left"><i></i></div>
+        <div class="joy" id="joy-right"><i></i></div>
+        <div id="toast"></div>
+      </div>
+      <div class="osm-attrib">Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors</div>
+    </section>
+
+    <!-- ABOUT -->
+    <section id="about" class="section">
+      <div class="section-head">
+        <p class="eyebrow">About the game</p>
+        <h2>Your neighbourhood, from 37 storeys up</h2>
+      </div>
+      <div class="about-grid">
+        <article class="card">
+          <div class="icon">📐</div>
+          <h3>True 1:1 scale</h3>
+          <p>Building footprints, storey counts, roads and Light Rail tracks come from real survey-based map data, placed in metres exactly where they stand in Tin Shui Wai.</p>
+        </article>
+        <article class="card">
+          <div class="icon">🛍️</div>
+          <h3>Tin Yiu Plaza 天耀廣場</h3>
+          <p>The shopping centre sits right in the middle of the estate. Skim its roof, circle the neon sign and use it as your race start and finish line.</p>
+        </article>
+        <article class="card">
+          <div class="icon">🚈</div>
+          <h3>Live Light Rail</h3>
+          <p>The Light Rail runs along its real track past 天耀站 Tin Yiu Stop. Chase it at street level between the towers.</p>
+        </article>
+        <article class="card">
+          <div class="icon">🌙</div>
+          <h3>Day and night</h3>
+          <p>Switch to night and thousands of windows light up across the estate, with the Plaza's neon glowing below.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- MAP: real buildings -->
+    <section id="map" class="section section-alt">
+      <div class="section-head">
+        <p class="eyebrow">The map</p>
+        <h2>Real buildings, real heights</h2>
+        <p class="sub">Pick any block of Tin Yiu Estate and the drone will take off right next to it.</p>
+      </div>
+      <ul class="map-stats">
+        <li><b id="stat-towers">12</b><span>residential towers</span></li>
+        <li><b id="stat-height">–</b><span>tallest block</span></li>
+        <li><b id="stat-buildings">–</b><span>buildings modelled</span></li>
+        <li><b>1 : 1</b><span>real-world scale</span></li>
+      </ul>
+      <div class="places" id="places"></div>
+    </section>
+
+    <!-- MODES -->
+    <section id="modes" class="section">
+      <div class="section-head">
+        <p class="eyebrow">Game modes</p>
+        <h2>Four ways to fly</h2>
+      </div>
+      <div class="modes">
+        <article class="mode">
+          <span class="mode-num">01</span>
+          <h3>Block Race <small>樓宇競速</small></h3>
+          <p>Thirteen checkpoints threaded through the gaps between the towers, finishing above Tin Yiu Plaza. Try it now: press Race in the web flight.</p>
+        </article>
+        <article class="mode">
+          <span class="mode-num">02</span>
+          <h3>Delivery Rush <small>外賣速遞</small></h3>
+          <p>Pick up orders at Tin Yiu Plaza and drop them at the right block and floor before your timer runs out.</p>
+        </article>
+        <article class="mode">
+          <span class="mode-num">03</span>
+          <h3>Photo Hunt <small>航拍尋寶</small></h3>
+          <p>Find and photograph hidden spots around the estate: rooftop water tanks, the Light Rail stop, the Plaza sign at night.</p>
+        </article>
+        <article class="mode">
+          <span class="mode-num">04</span>
+          <h3>Free Fly <small>自由飛行</small></h3>
+          <p>No timer, no pressure. Explore every corner of the estate and catch the sunset over Tin Shui Wai.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- DRONES -->
+    <section id="drones" class="section section-alt">
+      <div class="section-head">
+        <p class="eyebrow">Hangar</p>
+        <h2>Pick your drone</h2>
+      </div>
+      <div class="drones" id="drone-list"></div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq" class="section">
+      <div class="section-head">
+        <p class="eyebrow">FAQ</p>
+        <h2>Questions?</h2>
+      </div>
+      <div class="faq">
+        <details>
+          <summary>How accurate is the map?</summary>
+          <p>Footprints, positions and storey counts come from OpenStreetMap data for Tin Yiu Estate and the surrounding area, so the layout, spacing and heights match reality. Facades use generic Hong Kong public-housing textures rather than photos of each block.</p>
+        </details>
+        <details>
+          <summary>Is it free to play?</summary>
+          <p>Yes. All modes are free. Optional cosmetic drone skins can be bought with Robux, and none of them change performance.</p>
+        </details>
+        <details>
+          <summary>How many players per server?</summary>
+          <p>Up to 12 pilots per server. Private servers are available for friend groups and school clubs.</p>
+        </details>
+        <details>
+          <summary>Does it support Cantonese / Traditional Chinese?</summary>
+          <p>Yes. The game UI supports English and 繁體中文.</p>
+        </details>
+      </div>
+    </section>
+
+    <!-- PLAY CTA -->
+    <section id="play" class="section cta">
+      <h2>Ready for take-off? <span class="glow">起飛!</span></h2>
+      <p>Join pilots already racing over Tin Yiu.</p>
+      <!-- Replace href with your Roblox game URL, e.g. https://www.roblox.com/games/<placeId>/ -->
+      <a class="btn btn-primary btn-big" href="https://www.roblox.com/" target="_blank" rel="noopener">▶ Play on Roblox</a>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>© 2026 Tin Yiu Drone Rush · Fan-made Roblox experience. Not affiliated with Roblox Corporation, the Hong Kong Housing Authority or Link REIT. Map data © OpenStreetMap contributors (ODbL).</p>
+  </footer>
+
+  <script>
+    window.addEventListener("error", (e) => {
+      const el = document.getElementById("loader");
+      if (el && !el.classList.contains("done")) el.textContent = "3D failed to load: " + e.message;
+    });
+  </script>
+  <script src="script.js"></script>
+  <script src="game.bundle.js"></script>
+</body>
+</html>
