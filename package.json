@@ -1,0 +1,16 @@
+{
+  "name": "tin-yiu-drone-rush-site",
+  "private": true,
+  "scripts": {
+    "map": "python3 tools/build_map.py",
+    "build": "npm run build:tinyiu && npm run build:cuhk",
+    "build:tinyiu": "esbuild world.js --bundle --minify --format=iife --target=es2020 --alias:three=./vendor/three.module.js --outfile=game.bundle.js",
+    "build:cuhk": "esbuild cuhk.js --bundle --minify --format=iife --target=es2020 --alias:three=./vendor/three.module.js --outfile=cuhk.bundle.js",
+    "cuhk:fetch": "bash tools/fetch_cuhk_tiles.sh /tmp/hk3d/cuhk && bash tools/fetch_cuhk_osm.sh",
+    "cuhk:map": "python3 tools/build_cuhk.py /tmp/hk3d/cuhk",
+    "serve": "python3 -m http.server 8080"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0"
+  }
+}
